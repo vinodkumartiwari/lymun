@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LYMUN // Tech Intelligence Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #080d1a;
+    --surface2: #0d1528;
+    --border: #1a2540;
+    --accent: #00f0ff;
+    --accent2: #ff2d6b;
+    --accent3: #7b2fff;
+    --accent4: #00ff9d;
+    --accent5: #ffaa00;
+    --text: #c8d8f0;
+    --text-dim: #4a5f80;
+    --heading: #ffffff;
+    --glow: 0 0 20px rgba(0,240,255,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Noise texture */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3rem;
+    height: 64px;
+    background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--accent2); }
+
+  nav { display: flex; gap: 2rem; align-items: center; }
+
+  nav a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+
+  nav a:hover { color: var(--accent); }
+  nav a:hover::after { width: 100%; }
+
+  .header-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent4);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+
+  @keyframes gridDrift {
+    from { transform: translateY(0); }
+    to { transform: translateY(60px); }
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  .orb1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,240,255,0.12) 0%, transparent 70%);
+    top: -100px; right: -150px;
+    animation: pulse1 8s ease-in-out infinite alternate;
+  }
+
+  .orb2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,45,107,0.1) 0%, transparent 70%);
+    bottom: 50px; left: -100px;
+    animation: pulse1 10s ease-in-out infinite alternate-reverse;
+  }
+
+  .orb3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(123,47,255,0.1) 0%, transparent 70%);
+    top: 40%; left: 40%;
+    animation: pulse1 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulse1 {
+    from { transform: scale(1) translate(0,0); }
+    to { transform: scale(1.2) translate(20px, -20px); }
+  }
+
+  .hero-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-label::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--accent);
+    display: block;
+    box-shadow: var(--glow);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.9;
+    color: var(--heading);
+    letter-spacing: 0.02em;
+    position: relative;
+    max-width: 900px;
+  }
+
+  .hero-title .line-accent { color: var(--accent); text-shadow: var(--glow); }
+  .hero-title .line-red { color: var(--accent2); }
+
+  .hero-subtitle {
+    margin-top: 2rem;
+    max-width: 520px;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+    position: relative;
+  }
+
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    text-decoration: none;
+    border: 1px solid;
+    transition: all 0.3s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: var(--glow), inset 0 0 20px rgba(0,240,255,0.1);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .hero-stats {
+    margin-top: 4rem;
+    display: flex;
+    gap: 3rem;
+    position: relative;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    max-width: 500px;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.25rem;
+  }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-flex;
+    gap: 3rem;
+    animation: ticker 30s linear infinite;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ticker-item .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent4);
+    box-shadow: 0 0 6px var(--accent4);
+    flex-shrink: 0;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 5rem 3rem; position: relative; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    color: var(--heading);
+    letter-spacing: 0.05em;
+  }
+
+  .section-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── FEATURED ── */
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.5px;
+    background: var(--border);
+  }
+
+  .card {
+    background: var(--surface);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-color, var(--accent)), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover { background: var(--surface2); }
+  .card:hover::before { opacity: 1; }
+
+  .card-big { grid-row: span 2; }
+
+  .card-visual {
+    height: 200px;
+    margin-bottom: 1.5rem;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-big .card-visual { height: 300px; }
+
+  /* Category-specific visuals */
+  .vis-quantum { background: linear-gradient(135deg, #050810 0%, #0a1a3a 50%, #071530 100%); }
+  .vis-cyber { background: linear-gradient(135deg, #050810 0%, #1a0820 100%); }
+  .vis-ai { background: linear-gradient(135deg, #030810 0%, #081a14 100%); }
+  .vis-blockchain { background: linear-gradient(135deg, #08080a 0%, #1a1000 100%); }
+  .vis-hacking { background: linear-gradient(135deg, #060810 0%, #0d0010 100%); }
+
+  .vis-icon {
+    font-size: 4rem;
+    opacity: 0.15;
+    position: absolute;
+  }
+
+  .card-big .vis-icon { font-size: 7rem; }
+
+  .vis-circuit {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    background-image:
+      linear-gradient(var(--card-color, #00f0ff) 1px, transparent 1px),
+      linear-gradient(90deg, var(--card-color, #00f0ff) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .vis-label {
+    position: absolute;
+    bottom: 1rem; right: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--card-color, var(--accent));
+    letter-spacing: 0.15em;
+    border: 1px solid currentColor;
+    padding: 0.2rem 0.5rem;
+    opacity: 0.8;
+  }
+
+  .category-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--heading);
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-big .card-title { font-size: 2.2rem; }
+
+  .card-excerpt {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .card-meta .read-time {
+    margin-left: auto;
+    color: var(--card-color, var(--accent));
+  }
+
+  .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    color: var(--card-color, var(--accent));
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: gap 0.2s;
+  }
+
+  .read-more:hover { gap: 0.8rem; }
+
+  /* Category tag colors */
+  .tag-quantum { color: var(--accent); border-color: var(--accent); }
+  .tag-cyber { color: var(--accent2); border-color: var(--accent2); }
+  .tag-ai { color: var(--accent4); border-color: var(--accent4); }
+  .tag-blockchain { color: var(--accent5); border-color: var(--accent5); }
+  .tag-hacking { color: var(--accent3); border-color: var(--accent3); }
+
+  /* ── CATEGORIES STRIP ── */
+  .categories {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .cat-item {
+    background: var(--surface);
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.3s;
+    text-decoration: none;
+    display: block;
+  }
+
+  .cat-item:hover { background: var(--bg); }
+
+  .cat-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+
+  .cat-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--heading);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3rem;
+  }
+
+  .cat-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── ARTICLE GRID ── */
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  /* ── FEATURED QUOTE ── */
+  .quote-section {
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    padding: 5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-section::before {
+    content: '"';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30rem;
+    color: rgba(0,240,255,0.03);
+    line-height: 1;
+    top: -5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .quote-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    color: var(--heading);
+    max-width: 900px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    position: relative;
+  }
+
+  .quote-author {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ── NEWSLETTER ── */
+  .newsletter {
+    background: linear-gradient(135deg, var(--surface2) 0%, #070d1e 100%);
+    border-top: 1px solid var(--border);
+    padding: 5rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .newsletter-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--heading);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .newsletter-desc {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .newsletter-form { display: flex; flex-direction: column; gap: 1rem; }
+
+  .form-row { display: flex; gap: 0; }
+
+  .form-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text);
+    padding: 0.85rem 1.25rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .form-input::placeholder { color: var(--text-dim); }
+  .form-input:focus { border-color: var(--accent); }
+
+  .form-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .form-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .form-tag:hover, .form-tag.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,240,255,0.05);
+  }
+
+  .form-note {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 3rem;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .footer-brand .logo { display: block; margin-bottom: 1rem; }
+
+  .footer-desc {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+  }
+
+  .social-links { display: flex; gap: 0.75rem; }
+
+  .social-btn {
+    width: 34px; height: 34px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .social-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .footer-col-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .footer-links a {
+    font-size: 0.83rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--text); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent4);
+    letter-spacing: 0.1em;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent4);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── CURSOR GLOW ── */
+  .cursor-glow {
+    position: fixed;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,240,255,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 9997;
+    transform: translate(-50%, -50%);
+    transition: top 0.1s, left 0.1s;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .featured-grid { grid-template-columns: 1fr; }
+    .card-big { grid-row: auto; }
+    .cat-grid { grid-template-columns: repeat(3, 1fr); }
+    .article-grid { grid-template-columns: repeat(2, 1fr); }
+    .newsletter { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 0 1.5rem; }
+    nav { display: none; }
+    section { padding: 3rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .cat-grid { grid-template-columns: 1fr 1fr; }
+    .article-grid { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+    .footer-bottom { padding: 1rem 1.5rem; flex-direction: column; gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">CIPHER<span>//</span></a>
+  <nav>
+    <a href="#quantum">Quantum</a>
+    <a href="#cybersec">Cyber</a>
+    <a href="#hacking">Hacking</a>
+    <a href="#blockchain">Blockchain</a>
+    <a href="#aiml">AI & ML</a>
+  </nav>
+  <div class="header-tag">SYS_STATUS: ONLINE ▮</div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-label">INTELLIGENCE FEED // VOL. 47</div>
+  <h1 class="hero-title">
+    THE FUTURE<br>
+    <span class="line-accent">RUNS ON</span><br>
+    <span class="line-red">CODE</span>
+  </h1>
+  <p class="hero-subtitle">
+    Decoding the technologies reshaping civilization — from quantum entanglement to blockchain consensus, from neural architectures to zero-day exploits.
+  </p>
+  <div class="hero-cta">
+    <a href="#featured" class="btn btn-primary">EXPLORE ARTICLES →</a>
+    <a href="#newsletter" class="btn btn-ghost">JOIN NEWSLETTER</a>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">247</div>
+      <div class="stat-label">Articles Published</div>
+    </div>
+    <div>
+      <div class="stat-num">38K</div>
+      <div class="stat-label">Subscribers</div>
+    </div>
+    <div>
+      <div class="stat-num">12</div>
+      <div class="stat-label">Expert Authors</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker">
+    <span class="ticker-item"><span class="dot"></span> GOOGLE ACHIEVES 1000-QUBIT MILESTONE IN QUANTUM SUPREMACY TEST</span>
+    <span class="ticker-item"><span class="dot"></span> CRITICAL ZERO-DAY IN OPENSSH EXPOSES 14M SERVERS WORLDWIDE</span>
+    <span class="ticker-item"><span class="dot"></span> GPT-5 MULTIMODAL REASONING SURPASSES HUMAN BASELINE ON ALL BENCHMARKS</span>
+    <span class="ticker-item"><span class="dot"></span> ETHEREUM L2 TRANSACTIONS HIT 50M/DAY AS DENCUN UPGRADE TAKES HOLD</span>
+    <span class="ticker-item"><span class="dot"></span> NSA WARNS QUANTUM COMPUTERS THREATEN RSA ENCRYPTION BY 2030</span>
+    <span class="ticker-item"><span class="dot"></span> AUTONOMOUS AI AGENTS NOW PATCHING VULNERABILITIES FASTER THAN HUMANS</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="ticker-item"><span class="dot"></span> GOOGLE ACHIEVES 1000-QUBIT MILESTONE IN QUANTUM SUPREMACY TEST</span>
+    <span class="ticker-item"><span class="dot"></span> CRITICAL ZERO-DAY IN OPENSSH EXPOSES 14M SERVERS WORLDWIDE</span>
+    <span class="ticker-item"><span class="dot"></span> GPT-5 MULTIMODAL REASONING SURPASSES HUMAN BASELINE ON ALL BENCHMARKS</span>
+    <span class="ticker-item"><span class="dot"></span> ETHEREUM L2 TRANSACTIONS HIT 50M/DAY AS DENCUN UPGRADE TAKES HOLD</span>
+    <span class="ticker-item"><span class="dot"></span> NSA WARNS QUANTUM COMPUTERS THREATEN RSA ENCRYPTION BY 2030</span>
+    <span class="ticker-item"><span class="dot"></span> AUTONOMOUS AI AGENTS NOW PATCHING VULNERABILITIES FASTER THAN HUMANS</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="categories">
+  <div class="cat-grid">
+    <a href="#quantum" class="cat-item" style="--hc: var(--accent)">
+      <span class="cat-icon">⚛️</span>
+      <div class="cat-name">Quantum Computing</div>
+      <div class="cat-count">42 ARTICLES</div>
+    </a>
+    <a href="#cybersec" class="cat-item">
+      <span class="cat-icon">🛡️</span>
+      <div class="cat-name">Cyber Security</div>
+      <div class="cat-count">68 ARTICLES</div>
+    </a>
+    <a href="#hacking" class="cat-item">
+      <span class="cat-icon">💀</span>
+      <div class="cat-name">Ethical Hacking</div>
+      <div class="cat-count">55 ARTICLES</div>
+    </a>
+    <a href="#blockchain" class="cat-item">
+      <span class="cat-icon">⛓️</span>
+      <div class="cat-name">Blockchain</div>
+      <div class="cat-count">39 ARTICLES</div>
+    </a>
+    <a href="#aiml" class="cat-item">
+      <span class="cat-icon">🧠</span>
+      <div class="cat-name">AI & ML</div>
+      <div class="cat-count">73 ARTICLES</div>
+    </a>
+  </div>
+</div>
+
+<!-- FEATURED ARTICLES -->
+<section id="featured">
+  <div class="section-header fade-up">
+    <span class="section-num">// 001</span>
+    <h2 class="section-title">FEATURED</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="featured-grid fade-up">
+    <!-- BIG CARD -->
+    <div class="card card-big" style="--card-color: var(--accent)">
+      <div class="card-visual vis-quantum">
+        <div class="vis-circuit" style="--card-color: #00f0ff"></div>
+        <div class="vis-icon">⚛️</div>
+        <div class="vis-label">QUANTUM // LEAD</div>
+      </div>
+      <span class="category-tag tag-quantum">Quantum Computing</span>
+      <h3 class="card-title">Post-Quantum Cryptography: How the World Will Encrypt Data When Qubits Crack RSA</h3>
+      <p class="card-excerpt">NIST has finalized four post-quantum cryptographic algorithms. We analyze CRYSTALS-Kyber, CRYSTALS-Dilithium, FALCON and SPHINCS+ — and why organizations must begin migrating now, not after quantum supremacy is declared.</p>
+      <div class="card-meta">
+        <span>DR. PRIYA SHARMA</span>
+        <span>JAN 15, 2026</span>
+        <span class="read-time">12 MIN READ</span>
+      </div>
+      <br>
+      <a href="#" class="read-more">FULL ARTICLE →</a>
+    </div>
+
+    <!-- SMALL CARDS RIGHT -->
+    <div class="card" style="--card-color: var(--accent2)">
+      <div class="card-visual vis-cyber" style="height:140px">
+        <div class="vis-circuit" style="--card-color: #ff2d6b"></div>
+        <div class="vis-icon" style="font-size:2.5rem">🛡️</div>
+        <div class="vis-label">CYBER</div>
+      </div>
+      <span class="category-tag tag-cyber">Cyber Security</span>
+      <h3 class="card-title">The Silent Supply Chain Attack Targeting Fortune 500 DevOps Pipelines</h3>
+      <p class="card-excerpt">A sophisticated threat actor has been injecting malicious packages into private npm registries for 18 months undetected. We reveal the TTPs and how to audit your pipeline.</p>
+      <div class="card-meta">
+        <span>MARCUS VEIL</span>
+        <span>JAN 20, 2026</span>
+        <span class="read-time">8 MIN</span>
+      </div>
+    </div>
+
+    <div class="card" style="--card-color: var(--accent4)">
+      <div class="card-visual vis-ai" style="height:140px">
+        <div class="vis-circuit" style="--card-color: #00ff9d"></div>
+        <div class="vis-icon" style="font-size:2.5rem">🧠</div>
+        <div class="vis-label">AI // ML</div>
+      </div>
+      <span class="category-tag tag-ai">AI & Machine Learning</span>
+      <h3 class="card-title">Mixture of Experts at Scale: How Meta's LLaMA Architecture Hits 100T Parameters</h3>
+      <p class="card-excerpt">Sparse MoE routing lets modern LLMs activate only a fraction of parameters per token. A deep technical dive into gating mechanisms, load balancing losses, and inference optimization.</p>
+      <div class="card-meta">
+        <span>AIKO TANAKA</span>
+        <span>JAN 22, 2026</span>
+        <span class="read-time">15 MIN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE INTERLUDE -->
+<div class="quote-section">
+  <p class="quote-text">"The future is already here — it's just not evenly distributed. And in cybersecurity, that asymmetry is the threat."</p>
+  <div class="quote-author">— WILLIAM GIBSON, ADAPTED FOR THE CIPHER MANIFESTO</div>
+</div>
+
+<!-- QUANTUM SECTION -->
+<section id="quantum">
+  <div class="section-header fade-up">
+    <span class="section-num">// 002</span>
+    <h2 class="section-title" style="color: var(--accent)">QUANTUM COMPUTING</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="article-grid">
+    <div class="card fade-up" style="--card-color: var(--accent)">
+      <div class="card-visual vis-quantum" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #00f0ff"></div>
+        <div class="vis-icon" style="font-size:3rem">🔬</div>
+      </div>
+      <span class="category-tag tag-quantum">Quantum</span>
+      <h3 class="card-title">Error Correction Breakthrough: IBM's Code Distance 27 Processor</h3>
+      <p class="card-excerpt">IBM's Eagle processor achieves a 10x reduction in logical error rates using surface codes. What this means for fault-tolerant quantum computing timelines.</p>
+      <div class="card-meta">
+        <span>CHEN LI</span><span>DEC 2025</span><span class="read-time">9 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent)">
+      <div class="card-visual vis-quantum" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #00f0ff"></div>
+        <div class="vis-icon" style="font-size:3rem">🌐</div>
+      </div>
+      <span class="category-tag tag-quantum">Quantum</span>
+      <h3 class="card-title">Quantum Internet: Entanglement Distribution Over 1,200km Fiber</h3>
+      <p class="card-excerpt">Chinese researchers demonstrate entangled photon pairs surviving 1,200km of standard telecom fiber with quantum repeaters — the backbone of a future quantum internet.</p>
+      <div class="card-meta">
+        <span>DR. ZHANG WEI</span><span>JAN 2026</span><span class="read-time">11 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent)">
+      <div class="card-visual vis-quantum" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #00f0ff"></div>
+        <div class="vis-icon" style="font-size:3rem">💊</div>
+      </div>
+      <span class="category-tag tag-quantum">Quantum</span>
+      <h3 class="card-title">Drug Discovery Enters the Quantum Era: VQE for Molecular Simulation</h3>
+      <p class="card-excerpt">Variational Quantum Eigensolvers are simulating molecular hamiltonians that stump classical computers. Pharma giants are betting billions on quantum-accelerated pipelines.</p>
+      <div class="card-meta">
+        <span>SARA NOVAK</span><span>JAN 2026</span><span class="read-time">13 MIN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CYBER SECURITY SECTION -->
+<section id="cybersec" style="background: var(--surface)">
+  <div class="section-header fade-up">
+    <span class="section-num">// 003</span>
+    <h2 class="section-title" style="color: var(--accent2)">CYBER SECURITY</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="article-grid">
+    <div class="card fade-up" style="--card-color: var(--accent2)">
+      <div class="card-visual vis-cyber" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #ff2d6b"></div>
+        <div class="vis-icon" style="font-size:3rem">🔐</div>
+      </div>
+      <span class="category-tag tag-cyber">Cyber Sec</span>
+      <h3 class="card-title">Zero Trust Architecture in Practice: Beyond the Buzzword</h3>
+      <p class="card-excerpt">Organizations claim zero trust adoption, but most implement only 20% of the framework. A brutal audit of what real ZTA looks like — microsegmentation, continuous verification, and identity-first design.</p>
+      <div class="card-meta">
+        <span>ALEX HUNTER</span><span>JAN 2026</span><span class="read-time">10 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent2)">
+      <div class="card-visual vis-cyber" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #ff2d6b"></div>
+        <div class="vis-icon" style="font-size:3rem">🤖</div>
+      </div>
+      <span class="category-tag tag-cyber">Cyber Sec</span>
+      <h3 class="card-title">AI-Powered Phishing: How LLMs Are Supercharging Social Engineering</h3>
+      <p class="card-excerpt">Threat actors using GPT-4 class models are generating personalized spear-phishing emails at 300% higher click rates than template attacks. Countermeasures and detection strategies analyzed.</p>
+      <div class="card-meta">
+        <span>NINA CROSS</span><span>FEB 2026</span><span class="read-time">8 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent2)">
+      <div class="card-visual vis-cyber" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #ff2d6b"></div>
+        <div class="vis-icon" style="font-size:3rem">🕵️</div>
+      </div>
+      <span class="category-tag tag-cyber">Cyber Sec</span>
+      <h3 class="card-title">Inside a Nation-State APT: Dissecting the VOLT TYPHOON Campaign</h3>
+      <p class="card-excerpt">CISA confirms Chinese state actors have pre-positioned themselves in critical US infrastructure. LOTL techniques, C2 obfuscation, and how to hunt these adversaries in your network.</p>
+      <div class="card-meta">
+        <span>JAMES OKAFOR</span><span>FEB 2026</span><span class="read-time">16 MIN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ETHICAL HACKING SECTION -->
+<section id="hacking">
+  <div class="section-header fade-up">
+    <span class="section-num">// 004</span>
+    <h2 class="section-title" style="color: var(--accent3)">ETHICAL HACKING</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="article-grid">
+    <div class="card fade-up" style="--card-color: var(--accent3)">
+      <div class="card-visual vis-hacking" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #7b2fff"></div>
+        <div class="vis-icon" style="font-size:3rem">💉</div>
+      </div>
+      <span class="category-tag tag-hacking">Eth. Hacking</span>
+      <h3 class="card-title">Red Team Chronicles: Popping a $2B Hedge Fund in 4 Days</h3>
+      <p class="card-excerpt">A sanitized after-action report from a real red team engagement: initial access via a forgotten VPN appliance, lateral movement through Kerberoasting, and full domain compromise without triggering a single SIEM alert.</p>
+      <div class="card-meta">
+        <span>REDACTED</span><span>JAN 2026</span><span class="read-time">20 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent3)">
+      <div class="card-visual vis-hacking" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #7b2fff"></div>
+        <div class="vis-icon" style="font-size:3rem">🪲</div>
+      </div>
+      <span class="category-tag tag-hacking">Eth. Hacking</span>
+      <h3 class="card-title">Bug Bounty Mastery: From $100 Reports to $100K Criticals</h3>
+      <p class="card-excerpt">The methodology shift that separates average hunters from top earners on HackerOne and Bugcrowd. Focus areas: OAuth misconfigs, SSRF chains, and business logic flaws that scanners miss entirely.</p>
+      <div class="card-meta">
+        <span>LUNA STRIKE</span><span>FEB 2026</span><span class="read-time">14 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent3)">
+      <div class="card-visual vis-hacking" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #7b2fff"></div>
+        <div class="vis-icon" style="font-size:3rem">📡</div>
+      </div>
+      <span class="category-tag tag-hacking">Eth. Hacking</span>
+      <h3 class="card-title">Hardware Hacking: Extracting Firmware from IoT Devices via JTAG</h3>
+      <p class="card-excerpt">Step-by-step: identifying JTAG/UART headers on a consumer router, extracting firmware with OpenOCD, and reverse engineering the binary in Ghidra to find hardcoded credentials.</p>
+      <div class="card-meta">
+        <span>MARCO DIAZ</span><span>FEB 2026</span><span class="read-time">18 MIN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOCKCHAIN SECTION -->
+<section id="blockchain" style="background: var(--surface)">
+  <div class="section-header fade-up">
+    <span class="section-num">// 005</span>
+    <h2 class="section-title" style="color: var(--accent5)">BLOCKCHAIN</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="article-grid">
+    <div class="card fade-up" style="--card-color: var(--accent5)">
+      <div class="card-visual vis-blockchain" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #ffaa00"></div>
+        <div class="vis-icon" style="font-size:3rem">⛓️</div>
+      </div>
+      <span class="category-tag tag-blockchain">Blockchain</span>
+      <h3 class="card-title">zkEVM Showdown: Polygon, zkSync, and Scroll Compared at Depth</h3>
+      <p class="card-excerpt">Zero-knowledge Ethereum Virtual Machines promise trustless L2 scaling. We benchmark proof generation time, gas costs, EVM compatibility, and decentralization across the three dominant implementations.</p>
+      <div class="card-meta">
+        <span>VEDA KRISHNA</span><span>JAN 2026</span><span class="read-time">15 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent5)">
+      <div class="card-visual vis-blockchain" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #ffaa00"></div>
+        <div class="vis-icon" style="font-size:3rem">🏛️</div>
+      </div>
+      <span class="category-tag tag-blockchain">Blockchain</span>
+      <h3 class="card-title">DAO Governance Attacks: How $400M Was Captured Through Voter Apathy</h3>
+      <p class="card-excerpt">Three case studies of governance exploits — flash loan vote manipulation, quorum threshold gaming, and delegate capture — and the economic mechanisms to defend against each.</p>
+      <div class="card-meta">
+        <span>TAYLOR REED</span><span>FEB 2026</span><span class="read-time">12 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent5)">
+      <div class="card-visual vis-blockchain" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #ffaa00"></div>
+        <div class="vis-icon" style="font-size:3rem">🌍</div>
+      </div>
+      <span class="category-tag tag-blockchain">Blockchain</span>
+      <h3 class="card-title">CBDCs vs. Stablecoins: The Battle for Digital Currency Supremacy</h3>
+      <p class="card-excerpt">130+ countries are piloting Central Bank Digital Currencies while private stablecoins hit $200B market cap. A geopolitical and technical analysis of the coming monetary system transformation.</p>
+      <div class="card-meta">
+        <span>FATIMA AL-RASHID</span><span>FEB 2026</span><span class="read-time">10 MIN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI & ML SECTION -->
+<section id="aiml">
+  <div class="section-header fade-up">
+    <span class="section-num">// 006</span>
+    <h2 class="section-title" style="color: var(--accent4)">AI & MACHINE LEARNING</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="article-grid">
+    <div class="card fade-up" style="--card-color: var(--accent4)">
+      <div class="card-visual vis-ai" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #00ff9d"></div>
+        <div class="vis-icon" style="font-size:3rem">🔮</div>
+      </div>
+      <span class="category-tag tag-ai">AI & ML</span>
+      <h3 class="card-title">Reinforcement Learning from Human Feedback: Why RLHF is Fundamentally Broken</h3>
+      <p class="card-excerpt">Constitutional AI, DPO, and RLAIF are emerging as alternatives to RLHF. We examine reward hacking, overoptimization, and why the next generation of aligned models won't use human raters at all.</p>
+      <div class="card-meta">
+        <span>DR. ELENA SOUSA</span><span>JAN 2026</span><span class="read-time">17 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent4)">
+      <div class="card-visual vis-ai" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #00ff9d"></div>
+        <div class="vis-icon" style="font-size:3rem">👁️</div>
+      </div>
+      <span class="category-tag tag-ai">AI & ML</span>
+      <h3 class="card-title">Vision-Language Models: How GPT-4o Sees and Reasons About the World</h3>
+      <p class="card-excerpt">From ViT patch embeddings to cross-modal attention, a technical walkthrough of how modern VLMs unify vision and language — and their surprising emergent capabilities in medical imaging and robotics.</p>
+      <div class="card-meta">
+        <span>RYAN OSEI</span><span>FEB 2026</span><span class="read-time">13 MIN</span>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="--card-color: var(--accent4)">
+      <div class="card-visual vis-ai" style="height:150px">
+        <div class="vis-circuit" style="--card-color: #00ff9d"></div>
+        <div class="vis-icon" style="font-size:3rem">⚡</div>
+      </div>
+      <span class="category-tag tag-ai">AI & ML</span>
+      <h3 class="card-title">Edge AI: Running 70B Parameter Models on a Single M4 Chip</h3>
+      <p class="card-excerpt">Quantization, speculative decoding, and Metal GPU shaders are pushing inference to the edge. Benchmarks, memory trade-offs, and real-world latency testing across Apple Silicon and Qualcomm Snapdragon X.</p>
+      <div class="card-meta">
+        <span>DAVID PARK</span><span>FEB 2026</span><span class="read-time">11 MIN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter" id="newsletter">
+  <div>
+    <div class="hero-label" style="margin-bottom:1rem">INTEL BRIEF</div>
+    <h2 class="newsletter-title">STAY AHEAD<br>OF THE THREAT</h2>
+    <p class="newsletter-desc">
+      Weekly intelligence briefs covering the most critical developments in quantum computing, cybersecurity, and AI. No fluff. No ads. Pure signal.
+    </p>
+  </div>
+  <div>
+    <div class="newsletter-form">
+      <div class="form-row">
+        <input class="form-input" type="email" placeholder="YOUR.EMAIL@DOMAIN.COM">
+        <a href="#" class="btn btn-primary" style="white-space:nowrap">SUBSCRIBE →</a>
+      </div>
+      <div>
+        <div class="form-note" style="margin-bottom:0.5rem">SELECT YOUR INTERESTS:</div>
+        <div class="form-tags">
+          <div class="form-tag active">QUANTUM</div>
+          <div class="form-tag">CYBER SEC</div>
+          <div class="form-tag active">AI & ML</div>
+          <div class="form-tag">BLOCKCHAIN</div>
+          <div class="form-tag">ETH. HACKING</div>
+        </div>
+      </div>
+      <div class="form-note">38,412 INTELLIGENCE OFFICERS ALREADY SUBSCRIBED // UNSUBSCRIBE ANYTIME</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="logo">CIPHER<span>//</span></a>
+    <p class="footer-desc">
+      The definitive source for technical intelligence on quantum computing, cybersecurity, ethical hacking, blockchain, and artificial intelligence. Written by practitioners, for practitioners.
+    </p>
+    <div class="social-links">
+      <a href="#" class="social-btn">X</a>
+      <a href="#" class="social-btn">GH</a>
+      <a href="#" class="social-btn">LI</a>
+      <a href="#" class="social-btn">YT</a>
+      <a href="#" class="social-btn">DC</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="footer-col-title">TOPICS</div>
+    <ul class="footer-links">
+      <li><a href="#quantum">Quantum Computing</a></li>
+      <li><a href="#cybersec">Cyber Security</a></li>
+      <li><a href="#hacking">Ethical Hacking</a></li>
+      <li><a href="#blockchain">Blockchain</a></li>
+      <li><a href="#aiml">AI & ML</a></li>
+    </ul>
+  </div>
+
+  <div>
+    <div class="footer-col-title">RESOURCES</div>
+    <ul class="footer-links">
+      <li><a href="#">Research Papers</a></li>
+      <li><a href="#">CVE Database</a></li>
+      <li><a href="#">CTF Writeups</a></li>
+      <li><a href="#">Tools & Scripts</a></li>
+      <li><a href="#">Video Courses</a></li>
+    </ul>
+  </div>
+
+  <div>
+    <div class="footer-col-title">COMPANY</div>
+    <ul class="footer-links">
+      <li><a href="#">About CIPHER</a></li>
+      <li><a href="#">Write for Us</a></li>
+      <li><a href="#">Advertise</a></li>
+      <li><a href="#">Privacy Policy</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="footer-bottom">
+  <div class="footer-copy">© 2026 CIPHER // ALL RIGHTS RESERVED // BUILT WITH PARANOIA</div>
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    ALL SYSTEMS NOMINAL // TLS 1.3 ENCRYPTED // NO TRACKERS
+  </div>
+</div>
+
+<script>
+  // Cursor glow
+  const glow = document.getElementById('cursorGlow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Newsletter tag toggle
+  document.querySelectorAll('.form-tag').forEach(tag => {
+    tag.addEventListener('click', () => tag.classList.toggle('active'));
+  });
+
+  // Glitch effect on logo hover
+  document.querySelector('.logo').addEventListener('mouseenter', function() {
+    this.style.textShadow = '2px 0 #ff2d6b, -2px 0 #00f0ff, 0 0 20px rgba(0,240,255,0.5)';
+    setTimeout(() => {
+      this.style.textShadow = '0 0 20px rgba(0,240,255,0.3)';
+    }, 200);
+  });
+
+  // Smooth card hover - add subtle border glow
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      const color = getComputedStyle(card).getPropertyValue('--card-color').trim();
+      card.style.boxShadow = `inset 0 0 40px rgba(0,0,0,0.3), 0 0 30px rgba(0,0,0,0.5)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.boxShadow = '';
+    });
+  });
+</script>
+</body>
+</html>
